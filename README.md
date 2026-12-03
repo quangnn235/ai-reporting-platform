@@ -63,7 +63,7 @@ Các kiểm tra trên chạy độc lập với dự án Supabase từ xa. Để
 
 ### Chế độ thống kê
 
-Áp dụng cả hai migration trong `supabase/migrations/`. Để trống `AI_PROVIDER` để sử dụng Pandas mà không cần khóa API. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại CSV nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
+Áp dụng tất cả migration trong `supabase/migrations/`. Để trống `AI_PROVIDER` để sử dụng Pandas mà không cần khóa API. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại CSV nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
 
 Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai. Ngày hỗ trợ ISO và định dạng `DD/MM/YYYY`. Vai trò cột là suy đoán từ tiêu đề tiếng Việt hoặc tiếng Anh và định dạng. Ngoại lệ dùng ngưỡng 1,5 IQR, còn dòng trùng được so sánh sau khi chuẩn hóa khoảng trắng. Xu hướng cần ít nhất hai kỳ có dữ liệu, lấy độ dốc tuyến tính với ngưỡng 1% trên thang đo của chuỗi. Doanh thu, chi phí và số lượng dùng tổng theo kỳ. Chỉ số số học khác dùng trung bình. Xu hướng không quy kết nguyên nhân. PDF qua trình in chứa các bảng mới và nhận xét AI nếu có. Tệp Excel tiếp tục xuất tổng quan và thống kê cơ bản.
 
@@ -86,3 +86,12 @@ Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai.
 - Các bài test có thể chạy không cần khóa và mô phỏng thành công, lỗi HTTP, giới hạn, dữ liệu phản hồi sai và timeout. Chạy kiểm tra với Google thật chỉ sau khi xác minh dự án Free.
 
 Để kiểm tra RLS và đặt chỗ đồng thời, chạy `npm run test:db` với URL loopback, publishable key và server key của Supabase cục bộ đã áp dụng migration. Nạp ba biến tương ứng vào môi trường chạy lệnh. Bật xác nhận email tự động trong Supabase kiểm thử. Bài test tạo hai tài khoản riêng rồi xóa chúng sau khi chạy.
+
+## Xác thực Supabase và hồ sơ tài khoản
+
+Áp dụng lần lượt tất cả migration, gồm `202612030003_account_profiles.sql`. Migration tạo hồ sơ cho tài khoản mới ngay khi Supabase Auth ghi người dùng và bổ sung hồ sơ còn thiếu cho tài khoản cũ. Tên đã lưu được giữ lại. Tên hiển thị có thể để trống khi đăng ký. Trang **Cài đặt** hiển thị email, trạng thái xác nhận và cho phép cập nhật tên hoặc đăng xuất phiên hiện tại.
+
+- **Dashboard → Authentication → Providers → Email**. Bật Email và đăng ký bằng email/mật khẩu. Nếu bật xác nhận email, chỉnh **Authentication → URL Configuration → Site URL** thành origin HTTPS của ứng dụng và cấu hình liên kết **Confirm signup** theo phần cài đặt ở trên.
+- **Cloud → biến môi trường backend**. Dùng URL Supabase qua HTTPS và publishable key từ **Project Settings → API Keys**. Đặt hai biến `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Khóa anon JWT cũ cũng được hỗ trợ. Tên biến có tiền tố `NEXT_PUBLIC_` dành cho khóa công khai. Không đặt khóa secret/service role vào hai biến này. `SUPABASE_AI_SERVER_KEY` chỉ cần cho AI Task 2 và thuộc cấu hình bí mật phía server.
+- Phiên dùng cookie HttpOnly, SameSite=Lax và Secure khi chạy production. Máy chủ xác thực người dùng và PostgreSQL áp dụng RLS. Tài khoản chỉ đọc hồ sơ của mình và chỉ cập nhật `display_name`. Trigger cấp hồ sơ. Báo cáo và lượt dùng AI tiếp tục dùng chính sách đọc theo chủ sở hữu. Quy trình đăng ký trùng email dùng thông báo chung để tránh tiết lộ tài khoản đã tồn tại.
+- `npm run test:db` bao gồm kiểm tra Auth và chính sách hồ sơ/báo cáo với hai tài khoản, cùng kiểm tra AI từ Task 2. Sử dụng Supabase loopback kiểm thử với xác nhận email tự động và ba biến khóa/URL như phần kiểm thử hybrid. Bài test chỉ dùng khóa server để dọn tài khoản do bài test tạo.

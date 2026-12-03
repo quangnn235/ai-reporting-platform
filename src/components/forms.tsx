@@ -12,7 +12,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const register = mode === "register";
   return <form action={submit} className="form">
     <label>Email<input name="email" type="email" placeholder="ban@congty.vn" autoComplete="email" maxLength={254} required /></label>
-    <label>Mật khẩu<input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={8} maxLength={72} required /></label>
+    <label>Mật khẩu<input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={register ? 8 : undefined} maxLength={72} required /></label>
     {register && <p className="muted">Mật khẩu có ít nhất 8 ký tự.</p>}
     {message && <p role="alert" className="notice error">{message}</p>}
     <button className="button" disabled={pending}>{pending ? "Đang xử lý…" : register ? "Tạo tài khoản" : "Đăng nhập"}<ArrowRight size={17} /></button>

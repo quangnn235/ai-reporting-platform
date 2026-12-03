@@ -22,7 +22,7 @@ export async function AuthPage({ mode, notice }: { mode: "login" | "register"; n
     <section className="auth-main"><div className="auth-content">
       <h1>{title}</h1>
       <p className="muted">{register ? "Tạo không gian làm việc cá nhân." : "Truy cập không gian làm việc của bạn."}</p>
-      {notice === "verify" && <p className="notice" role="status">Kiểm tra hộp thư để xác nhận địa chỉ email.</p>}
+      {notice === "verify" && <p className="notice" role="status">Kiểm tra hộp thư để xác nhận đăng ký. Nếu email đã có tài khoản, hãy đăng nhập bằng mật khẩu hiện tại.</p>}
       {notice === "invalid" && <p className="notice error" role="alert">Liên kết xác nhận không hợp lệ hoặc đã hết hạn.</p>}
       {supabaseConfig() ? <AuthForm mode={mode} /> :
         <p className="notice" role="status">Đăng nhập và đăng ký sẽ dùng được sau khi quản trị viên cấu hình Supabase.</p>}
