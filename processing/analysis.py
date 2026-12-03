@@ -98,7 +98,7 @@ def compare_periods(dates, values, role):
     }
 
 
-def analyze_frame(frame):
+def analyze_frame(frame, forced_text=()):
     details, numeric_columns, date_columns = [], {}, {}
     for column in frame.columns:
         present = frame[column].dropna()
@@ -107,7 +107,7 @@ def analyze_frame(frame):
         numbers = pd.to_numeric(present, errors="coerce").astype(float)
         if present.empty:
             kind = "empty"
-        elif role == "sensitive":
+        elif role == "sensitive" or column in forced_text:
             kind = "text"
         elif role == "identifier" or present.str.fullmatch(r"0\d+").any():
             kind, role = "text", "identifier"

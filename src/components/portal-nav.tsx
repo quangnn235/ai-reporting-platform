@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesColumnIncreasing, FileText, LayoutDashboard, Settings, Upload } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Database, FileText, LayoutDashboard, Settings, Upload } from "lucide-react";
 
 const items = [
   { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/upload", label: "Tải dữ liệu", icon: Upload },
+  { href: "/sources", label: "Nguồn dữ liệu", icon: Database },
   { href: "/analysis", label: "Phân tích", icon: ChartNoAxesColumnIncreasing },
   { href: "/reports", label: "Lịch sử báo cáo", icon: FileText },
   { href: "/settings", label: "Cài đặt", icon: Settings },

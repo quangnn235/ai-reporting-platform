@@ -8,6 +8,7 @@ from zipfile import BadZipFile, ZipFile
 
 from defusedxml.common import DefusedXmlException
 from openpyxl import load_workbook
+from openpyxl.utils.cell import range_boundaries
 from openpyxl.utils.exceptions import InvalidFileException
 from xml.etree.ElementTree import ParseError
 
@@ -45,7 +46,7 @@ def json_rows(data):
     return list(headers), ([record.get(name) for name in headers] for record in records)
 
 
-def xlsx_rows(data):
+def xlsx_rows(data, sheet_name=None, cell_range=None):
     try:
         with ZipFile(io.BytesIO(data)) as archive:
             entries = archive.infolist()
@@ -55,11 +56,18 @@ def xlsx_rows(data):
         try:
             if not workbook.worksheets:
                 raise ValueError("workbook_empty")
-            sheet = workbook.worksheets[0]
+            sheet = workbook[sheet_name] if sheet_name else workbook.worksheets[0]
             sheet.reset_dimensions()
+            bounds = {}
+            if cell_range:
+                left, top, right, bottom = range_boundaries(cell_range)
+                if (not all((left, top, right, bottom)) or left > right or top > bottom
+                    or right > 16_384 or bottom > 1_048_576 or right - left >= MAX_COLUMNS or bottom - top > MAX_ROWS):
+                    raise ValueError("workbook_range")
+                bounds = {"min_col": left, "max_col": right, "min_row": top, "max_row": bottom}
             headers = None
             rows = []
-            for index, cells in enumerate(sheet.iter_rows()):
+            for index, cells in enumerate(sheet.iter_rows(**bounds)):
                 if index > MAX_ROWS or len(cells) > MAX_COLUMNS:
                     raise ValueError("workbook_dimensions")
                 if any(cell.data_type in {"f", "e"} for cell in cells):
@@ -93,13 +101,17 @@ def cell_value(value):
     return text or None
 
 
-def read_table(data, source_format):
+def read_table(data, source_format, sheet=None, cell_range=None, warnings=None):
     if not 0 < len(data) <= MAX_BYTES:
         raise ValueError("size")
     parser = {"csv": csv_rows, "json": json_rows, "xlsx": xlsx_rows}.get(source_format)
     if parser is None:
         raise ValueError("format")
-    fields, records = parser(data)
+    if source_format == "json" and warnings is not None:
+        decoded = json.loads(data.decode("utf-8-sig"), object_pairs_hook=json_pairs)
+        if isinstance(decoded, list) and decoded and all(isinstance(row, dict) for row in decoded):
+            warnings["inconsistent"] = any(row.keys() != decoded[0].keys() for row in decoded[1:])
+    fields, records = parser(data, sheet, cell_range) if source_format == "xlsx" else parser(data)
     headers = [str(field).strip() if field is not None else "" for field in fields]
     if (
         not 1 <= len(headers) <= MAX_COLUMNS

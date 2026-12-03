@@ -10,7 +10,8 @@ import pandas as pd
 from analysis import analyze_frame, finite, numeric_scale, parse_dates, role_for
 from domain_analysis import analyze_domain
 from domains import DOMAIN_PROCESSORS, SUPPORTED_DOMAINS
-from ingestion import MAX_BYTES, read_table
+from ingestion import MAX_BYTES, MAX_ROWS, read_table
+from integration import SourceError, apply_mapping, discover, text_fields
 
 
 def measure(values):
@@ -57,14 +58,41 @@ def group_statistics(frame, group_by, summary, warnings):
     return {"column": group_by, "metric": metric, "groups": results}
 
 
-def process_dataset(data, source_format="csv", cleaning="keep", group_by=None, domain="general"):
+def read_source(data, source_format, source, warnings=None):
+    split = source.get("splitAt")
+    if not split:
+        return read_table(data, source_format, source.get("sheet"), source.get("range"), warnings)
+    if not 0 < split < len(data) <= MAX_BYTES:
+        raise SourceError("merge_identity")
+    options = source.get("sheet"), source.get("range")
+    headers, rows = read_table(data[:split], source_format, *options, warnings)
+    extra_warnings = {}
+    other_headers, other_rows = read_table(data[split:], source_format, *options, extra_warnings)
+    key = source.get("recordKey")
+    if key not in headers or set(other_headers) != set(headers) or len(rows) + len(other_rows) > MAX_ROWS:
+        raise SourceError("merge_identity")
+    offsets = [other_headers.index(column) for column in headers]
+    rows.extend([[row[index] for index in offsets] for row in other_rows])
+    key_index = headers.index(key)
+    identities = [row[key_index] for row in rows]
+    if None in identities or len(set(identities)) != len(rows):
+        raise SourceError("merge_identity")
+    if warnings is not None:
+        warnings["inconsistent"] = warnings.get("inconsistent") or extra_warnings.get("inconsistent")
+    return headers, rows
+
+
+def process_dataset(data, source_format="csv", cleaning="keep", group_by=None, domain="general", source=None):
     if cleaning not in {"keep", "deduplicate", "complete"} or domain not in SUPPORTED_DOMAINS:
         raise ValueError("options")
-    headers, rows = read_table(data, source_format)
+    source = source or {}
+    headers, rows = read_source(data, source_format, source)
+    headers, rows = apply_mapping(headers, rows, source.get("mapping"))
     frame = pd.DataFrame(rows, columns=headers)
+    forced_text = text_fields(source)
 
     for column in headers:
-        if role_for(column) in {"identifier", "sensitive"}:
+        if column in forced_text or role_for(column) in {"identifier", "sensitive"}:
             continue
         dates = parse_dates(frame[column].dropna())
         if dates is not None:
@@ -82,7 +110,7 @@ def process_dataset(data, source_format="csv", cleaning="keep", group_by=None, d
     if frame.empty:
         raise ValueError("cleaning_empty")
 
-    analysis = analyze_frame(frame)
+    analysis = analyze_frame(frame, forced_text)
     columns, aggregates, warnings, invalid = [], [], set(), []
     if missing_cells:
         warnings.add("missing")
@@ -146,14 +174,28 @@ if __name__ == "__main__":
     parser.add_argument("--cleaning", default="keep")
     parser.add_argument("--group-by")
     parser.add_argument("--domain", default="general")
+    parser.add_argument("--source")
+    parser.add_argument("--discover", action="store_true")
     options = parser.parse_args()
     try:
-        result = process_dataset(sys.stdin.buffer.read(MAX_BYTES + 1), options.format, options.cleaning,
-                                 options.group_by, options.domain)
+        data = sys.stdin.buffer.read(MAX_BYTES + 1)
+        source = json.loads(options.source) if options.source else {}
+        if options.discover:
+            warnings = {}
+            headers, rows = read_source(data, options.format, source, warnings)
+            original = headers
+            headers, rows = apply_mapping(headers, rows, source.get("mapping"))
+            result = discover(headers, rows, warnings.get("inconsistent"), text_fields(source))
+            result["sourceFields"] = original
+        else:
+            result = process_dataset(data, options.format, options.cleaning, options.group_by, options.domain, source)
         encoded = json.dumps(result, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
         if len(encoded.encode("utf-8")) > 28_000:
             sys.exit(4)
         print(encoded)
+    except SourceError as error:
+        print(json.dumps({"error": error.code, "row": error.row, "column": error.column}))
+        sys.exit(6)
     except (ValueError, csv.Error, RecursionError) as error:
         if str(error) == "domain_selection_required":
             sys.exit(5)
