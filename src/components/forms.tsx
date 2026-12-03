@@ -37,10 +37,11 @@ export function UploadForm() {
         <option key={value} value={value}>{label}</option>)}</select>
     </div>
     <div><label htmlFor="upload-domain">Lĩnh vực</label>
-      <select id="upload-domain" name="domain" defaultValue="general">{Object.entries(domainNames).map(([value, label]) =>
+      <select id="upload-domain" name="domain" defaultValue="general">
+        <option value="auto">Tự nhận diện</option>{Object.entries(domainNames).map(([value, label]) =>
         <option key={value} value={value}>{label}</option>)}</select>
     </div>
-    <p className="muted">Các lĩnh vực hiện dùng chung phương pháp xử lý.</p>
+    <p className="muted">Tự nhận diện dựa trên cột và kiểu dữ liệu. Bạn có thể chỉ định lĩnh vực để dùng bộ KPI phù hợp.</p>
     <label>Cột phân nhóm (tùy chọn)<input name="groupBy" maxLength={100} placeholder="Ví dụ: Khu vực" /></label>
     <p className="muted">Nhập đúng tên cột. Nhãn nhóm sẽ được lưu trong báo cáo. Chỉ chọn cột bạn có thể lưu dưới dạng tổng hợp.</p>
     {message && <p role="alert" className="notice error">{message}</p>}

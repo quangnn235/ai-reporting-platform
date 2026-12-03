@@ -167,3 +167,7 @@ tbody th { overflow-wrap: anywhere; min-width: 80px; }
 
 .form select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
 .form select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+td.domain-formula { min-width: 190px; white-space: normal; }
+.report-section details { margin-top: 12px; }
+.report-section summary { cursor: pointer; color: var(--brand-dark); }

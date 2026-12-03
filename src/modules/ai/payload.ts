@@ -22,6 +22,10 @@ export function aiPayload(profile: DataProfile) {
       flat: band(details.filter(({ trend }) => trend?.direction === "flat").length),
     },
     extendedAnalysis: Boolean(profile.analysis),
+    ...(profile.processing?.domainAnalysis ? {
+      domain: profile.processing.domainAnalysis.domain,
+      domainKpis: band(profile.processing.domainAnalysis.metrics.length),
+    } : {}),
   };
 }
 

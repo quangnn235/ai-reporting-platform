@@ -5,7 +5,7 @@ import type { ProcessingOptions, formats } from "./result";
 const MAX_WORKERS = 3;
 let activeWorkers = 0;
 
-const failures: Record<number, string> = { 2: "invalid_csv", 3: "invalid_processing_options", 4: "profile_too_large" };
+const failures: Record<number, string> = { 2: "invalid_csv", 3: "invalid_processing_options", 4: "profile_too_large", 5: "domain_selection_required" };
 
 export function profileCsv(bytes: Buffer) {
   return processDataset(bytes, "csv", { cleaning: "keep", domain: "general", groupBy: undefined });

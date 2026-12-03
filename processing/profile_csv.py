@@ -8,6 +8,7 @@ import sys
 import pandas as pd
 
 from analysis import analyze_frame, finite, numeric_scale, parse_dates, role_for
+from domain_analysis import analyze_domain
 from domains import DOMAIN_PROCESSORS, SUPPORTED_DOMAINS
 from ingestion import MAX_BYTES, read_table
 
@@ -114,6 +115,7 @@ def process_dataset(data, source_format="csv", cleaning="keep", group_by=None, d
         })
 
     grouped = group_statistics(frame, group_by, analysis, warnings)
+    domain, domain_analysis = analyze_domain(frame, domain, analysis["dateColumn"])
     processor = DOMAIN_PROCESSORS.get(domain)
     return {
         "rows": len(frame), "columns": columns, "analysis": analysis,
@@ -128,6 +130,7 @@ def process_dataset(data, source_format="csv", cleaning="keep", group_by=None, d
             "aggregates": aggregates,
             "grouping": grouped,
             "warnings": sorted(warnings),
+            "domainAnalysis": domain_analysis,
             "domainMetrics": dict(processor.analyze(frame.copy())) if processor else {},
         },
     }
@@ -152,4 +155,6 @@ if __name__ == "__main__":
             sys.exit(4)
         print(encoded)
     except (ValueError, csv.Error, RecursionError) as error:
+        if str(error) == "domain_selection_required":
+            sys.exit(5)
         sys.exit(3 if str(error) in {"cleaning_empty", "group_column"} else 2)

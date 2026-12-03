@@ -4,6 +4,7 @@ import { ArrowLeft, FileSpreadsheet } from "lucide-react";
 import { formatDate, loadReport } from "@/modules/reports/data";
 import { summarize } from "@/modules/analysis/insights";
 import { CompletenessChart } from "@/modules/visualization/completeness-chart";
+import { DomainSummary } from "@/modules/analysis/domain-summary";
 import { AiPanel } from "@/modules/ai/panel";
 import { ExtendedStatistics } from "@/modules/analysis/statistics";
 import { ProcessingSummary } from "@/modules/processing/summary";
@@ -58,6 +59,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
     </section>
     <ProcessingSummary profile={profile} />
     <ExtendedStatistics profile={profile} />
+    <DomainSummary profile={profile} />
     <AiPanel reportId={report.id} enoughData={profile.rows >= 20} />
   </>;
 }

@@ -4,6 +4,8 @@ from typing import Protocol
 
 import pandas as pd
 
+from domain_config import DOMAINS
+
 
 class DomainProcessor(Protocol):
     def analyze(self, frame: pd.DataFrame) -> Mapping[str, bool | int | float | str | None]:
@@ -11,4 +13,4 @@ class DomainProcessor(Protocol):
 
 
 DOMAIN_PROCESSORS: dict[str, DomainProcessor] = {}
-SUPPORTED_DOMAINS = ("general", "seo", "marketing", "sales", "business", "finance", "hr", "technology")
+SUPPORTED_DOMAINS = ("general", "auto", *DOMAINS)

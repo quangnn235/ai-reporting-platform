@@ -29,6 +29,7 @@ export async function uploadReport(_: string, form: FormData) {
         ? "CSV không hợp lệ. Kiểm tra UTF-8, hàng tiêu đề, số cột và số dòng."
         : "Tệp không hợp lệ. Kiểm tra cấu trúc dữ liệu và giới hạn của định dạng.";
       if (error.message === "invalid_processing_options") return "Cột phân nhóm không hợp lệ hoặc không còn dòng sau khi làm sạch.";
+      if (error.message === "domain_selection_required") return "Chưa đủ tín hiệu để nhận diện lĩnh vực. Hãy chọn lĩnh vực phù hợp hoặc Dùng chung, rồi thử lại.";
       if (error.message === "worker_busy") return "Hệ thống đang xử lý nhiều tệp. Vui lòng thử lại sau.";
       if (error.message === "profile_too_large") return "Kết quả vượt giới hạn lưu. Giảm số cột hoặc bỏ phân nhóm rồi thử lại.";
     }

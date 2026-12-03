@@ -20,6 +20,7 @@ export const profileSchema = z.object({
     (analysis.dateColumn === null || analysis.dateColumn < columns.length) &&
     analysis.details.every(({ outliers }) => outliers === null || outliers <= rows))) &&
   (!processing || (
+    (!processing.domainAnalysis || processing.metadata.domain === processing.domainAnalysis.domain) &&
     processing.quality.inputRows === rows + processing.quality.incompleteRemoved + processing.quality.duplicatesRemoved &&
     processing.quality.inputRows <= 25_000 &&
     processing.aggregates.length === columns.length &&
