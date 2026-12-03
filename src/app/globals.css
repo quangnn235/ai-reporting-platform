@@ -156,3 +156,11 @@ tbody th { overflow-wrap: anywhere; min-width: 80px; }
   th, td { padding: 5px; white-space: normal; }
   tr { break-inside: avoid; }
 }
+
+.ai-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.mode-label { border-radius: 20px; padding: 3px 10px; background: #e8f4ed; color: var(--brand-dark); font-size: 12px; font-weight: 600; }
+.ai-request { margin-top: 14px; }
+.ai-consent { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; }
+.ai-consent input { margin-top: .38em; accent-color: var(--brand); }
+.narrative-heading { margin: 12px 0 4px; font-size: 15px; }
+.metric-detail { display: block; color: var(--muted); font-weight: 400; }

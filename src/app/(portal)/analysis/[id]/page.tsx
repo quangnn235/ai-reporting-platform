@@ -4,6 +4,8 @@ import { ArrowLeft, FileSpreadsheet } from "lucide-react";
 import { formatDate, loadReport } from "@/modules/reports/data";
 import { summarize } from "@/modules/analysis/insights";
 import { CompletenessChart } from "@/modules/visualization/completeness-chart";
+import { AiPanel } from "@/modules/ai/panel";
+import { ExtendedStatistics } from "@/modules/analysis/statistics";
 import { PrintButton } from "@/modules/exports/print-button";
 
 export const metadata = { title: "Chi tiết phân tích" };
@@ -36,7 +38,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
       <p>Có {number.format(summary.missing)} ô thiếu dữ liệu và {summary.numeric.length} cột có thống kê số.
         {summary.missing > 0 && <> Cột thiếu nhiều nhất là <strong>{summary.mostMissing.name}</strong> ({number.format(summary.mostMissing.missing)} ô).</>}
       </p>
-      <p className="muted">Nhận xét này dựa trên thống kê. Phân tích bằng mô hình AI chưa được tích hợp.</p>
+      <p className="muted">Các số liệu trên được tính trực tiếp từ tệp CSV.</p>
       <div className="no-print"><CompletenessChart profile={profile} /></div>
     </section>
     <section className="card panel report-section">
@@ -52,5 +54,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
         </tr>)}</tbody>
       </table></div>
     </section>
+    <ExtendedStatistics profile={profile} />
+    <AiPanel reportId={report.id} enoughData={profile.rows >= 20} />
   </>;
 }

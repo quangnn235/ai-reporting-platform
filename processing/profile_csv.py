@@ -7,6 +7,8 @@ import sys
 
 import pandas as pd
 
+from analysis import analyze_frame
+
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ROWS = 25_000
 MAX_COLUMNS = 30
@@ -54,11 +56,11 @@ def profile_csv(data: bytes) -> dict:
             "unique": int(present.nunique()),
             "numeric": stats,
         })
-    return {"rows": len(frame), "columns": columns}
+    return {"rows": len(frame), "columns": columns, "analysis": analyze_frame(frame)}
 
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(profile_csv(sys.stdin.buffer.read(MAX_BYTES + 1)), allow_nan=False))
+        print(json.dumps(profile_csv(sys.stdin.buffer.read(MAX_BYTES + 1)), allow_nan=False, ensure_ascii=False, separators=(",", ":")))
     except (ValueError, csv.Error):
         sys.exit(2)

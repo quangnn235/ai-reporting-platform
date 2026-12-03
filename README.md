@@ -31,7 +31,7 @@ Mở `http://localhost:3000`. Đăng ký, đăng nhập rồi tải tệp `publi
 - Pandas xử lý tệp trong bộ nhớ. PostgreSQL lưu tên tệp, thời điểm tạo và thống kê theo cột. RLS giới hạn hồ sơ và báo cáo theo tài khoản.
 - Hạn mức 20 báo cáo mỗi tháng theo UTC. PostgreSQL kiểm tra hạn mức trong cùng giao dịch lưu báo cáo để xử lý các yêu cầu đồng thời.
 - Lịch sử hiển thị 100 báo cáo gần nhất. Excel chứa trang tổng quan và thống kê từng cột. Chọn **In / Lưu PDF** để lưu thống kê dưới dạng PDF từ hộp thoại in.
-- Phân tích hiện dùng các quy tắc thống kê. Tích hợp mô hình AI, thanh toán và quản lý nhóm chưa được triển khai.
+- Phân tích mặc định chạy bằng thống kê. Gemini là lựa chọn bổ sung cho từng báo cáo sau khi người dùng đồng ý chia sẻ tín hiệu tổng hợp.
 
 ## Cấu trúc
 
@@ -41,7 +41,8 @@ Mở `http://localhost:3000`. Đăng ký, đăng nhập rồi tải tệp `publi
 | `src/components/` | Điều hướng, biểu mẫu và các thành phần dùng chung |
 | `src/modules/auth/`, `users/` | Supabase Auth và quản lý hồ sơ |
 | `src/modules/processing/`, `processing/` | Kiểm tra tệp, bộ xử lý CSV và Pandas |
-| `src/modules/analysis/`, `visualization/` | Nhận xét theo quy tắc và biểu đồ Recharts |
+| `src/modules/analysis/`, `visualization/` | Thống kê mở rộng và biểu đồ Recharts |
+| `src/modules/ai/` | Hợp đồng provider, Gemini REST, giới hạn, lọc dữ liệu và giao diện nhận xét |
 | `src/modules/reports/`, `exports/`, `usage/` | Lưu báo cáo, Excel/PDF và hạn mức |
 | `supabase/migrations/` | PostgreSQL schema, RLS và hàm lưu có hạn mức |
 | `tests/` | Kiểm tra xác thực dữ liệu, tích hợp tiến trình Python, Excel và hạn mức UTC |
@@ -56,3 +57,32 @@ npm run build
 ```
 
 Các kiểm tra trên chạy độc lập với dự án Supabase từ xa. Để kiểm tra toàn luồng trên dự án đã cấu hình, thử đăng ký, xác nhận email, đăng nhập, tải CSV mẫu, đọc báo cáo, tải Excel, lưu PDF, cập nhật tên và đăng xuất. Dùng tài khoản thứ hai để kiểm tra quyền truy cập báo cáo.
+
+
+## Phân tích hybrid
+
+### Chế độ thống kê
+
+Áp dụng cả hai migration trong `supabase/migrations/`. Để trống `AI_PROVIDER` để sử dụng Pandas mà không cần khóa API. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại CSV nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
+
+Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai. Ngày hỗ trợ ISO và định dạng `DD/MM/YYYY`. Vai trò cột là suy đoán từ tiêu đề tiếng Việt hoặc tiếng Anh và định dạng. Ngoại lệ dùng ngưỡng 1,5 IQR, còn dòng trùng được so sánh sau khi chuẩn hóa khoảng trắng. Xu hướng cần ít nhất hai kỳ có dữ liệu, lấy độ dốc tuyến tính với ngưỡng 1% trên thang đo của chuỗi. Doanh thu, chi phí và số lượng dùng tổng theo kỳ. Chỉ số số học khác dùng trung bình. Xu hướng không quy kết nguyên nhân. PDF qua trình in chứa các bảng mới và nhận xét AI nếu có. Tệp Excel tiếp tục xuất tổng quan và thống kê cơ bản.
+
+### Bật Gemini Free
+
+1. Tạo khóa Gemini trong dự án Google AI Studio **chưa bật thanh toán**. Kiểm tra model hỗ trợ structured output và có Free Tier cho dự án. API không xác minh dự án gắn với khóa có bật thanh toán hay không.
+2. Cấu hình backend bằng `AI_PROVIDER=gemini`, `AI_PROVIDER_PLAN=free`, `AI_MODEL` là ID model đầy đủ (ví dụ `gemini-2.5-flash-lite` nếu còn khả dụng), `AI_GEMINI_FREE_KEY` là khóa của dự án Free và `SUPABASE_AI_SERVER_KEY` là khóa Supabase secret hoặc service role của cùng dự án ứng dụng.
+3. Cho phép backend kết nối HTTPS tới `generativelanguage.googleapis.com` nếu môi trường có giới hạn mạng. Khởi động lại Next.js để áp dụng cấu hình. Giữ tất cả khóa riêng ở máy chủ và dùng biến môi trường hoặc kho bí mật của môi trường triển khai.
+4. Dùng CSV thử có ít nhất 20 dòng. Tải báo cáo, đọc thông báo dữ liệu, đánh dấu đồng ý và chọn **Tạo nhận xét Gemini**.
+
+Ứng dụng chỉ gửi các mức tổng hợp định sẵn về kích thước, dữ liệu thiếu, dòng trùng, ngoại lệ và xu hướng. Payload chưa đến 1 KiB và không chứa tên cột, số chính xác, kỳ, tên tệp, tài khoản hay bản ghi gốc. Google có thể sử dụng nội dung gửi qua gói miễn phí theo điều khoản hiện hành. Hãy dùng dữ liệu không nhạy cảm khi đánh giá dịch vụ. Nhận định, giả thuyết và hành động của AI xuất hiện bên dưới dữ kiện do Pandas tính. Định dạng và độ dài đầu ra được kiểm tra. Diễn giải vẫn cần người dùng đối chiếu. [Điều khoản Gemini API](https://ai.google.dev/gemini-api/terms)
+
+### Hạn mức, lỗi và chi phí
+
+- Hạn mức báo cáo là 20/tháng; lượt gọi AI được tính riêng. Mặc định mỗi tài khoản có 10 lượt/tháng, toàn hệ thống 300 lượt/tháng, Gemini tối đa 20 lượt/ngày UTC và hai lượt trong 60 giây gần nhất. Chỉnh cận bằng các biến `AI_*_LIMIT`. Đặt một cận bằng 0 để tạm dừng ở phạm vi đó.
+- Hạn mức ứng dụng là mức tự đặt chung cho provider, gồm cả yêu cầu lỗi và yêu cầu đang chạy. Hạn mức thực tế phụ thuộc model, dự án và chính sách Google. Khi nhận 429, ứng dụng giữ báo cáo thống kê và tạm dừng lượt Gemini mới trong một phút. Không có gọi lại tự động.
+- Lượt gọi được đặt chỗ trong giao dịch. Mỗi báo cáo có tối đa một lượt đang xử lý hoặc một kết quả thành công. Khi lỗi, người dùng có thể thử lại trên cùng báo cáo. Lượt bị gián đoạn được giải phóng sau hai phút khi có yêu cầu mới và vẫn được tính vào hạn mức.
+- Nhật ký Supabase ghi tài khoản, giờ, provider/model, trạng thái, token đầu vào/ra từ phản hồi và USD ước tính. Token hoặc chi phí thiếu được lưu là `null`. Người dùng chỉ đọc lượt của mình. Tổng token/tháng dựa trên lượt có metadata. Quota Gemini bên ngoài ứng dụng và hóa đơn thực tế được theo dõi tại Google AI Studio.
+- Gemini Paid có thể phát sinh chi phí. Chỉ khi được phê duyệt, quản trị viên mới cấu hình `AI_PROVIDER_PLAN=paid`, `AI_ALLOW_PAID=true`, khóa riêng `AI_GEMINI_PAID_KEY` và đơn giá USD/triệu token vào/ra. Giá do quản trị viên nhập là ước tính. Ứng dụng không kích hoạt thanh toán hoặc tự chuyển gói. OpenAI chưa có adapter thực thi.
+- Các bài test có thể chạy không cần khóa và mô phỏng thành công, lỗi HTTP, giới hạn, dữ liệu phản hồi sai và timeout. Chạy kiểm tra với Google thật chỉ sau khi xác minh dự án Free.
+
+Để kiểm tra RLS và đặt chỗ đồng thời, chạy `npm run test:db` với URL loopback, publishable key và server key của Supabase cục bộ đã áp dụng migration. Nạp ba biến tương ứng vào môi trường chạy lệnh. Bật xác nhận email tự động trong Supabase kiểm thử. Bài test tạo hai tài khoản riêng rồi xóa chúng sau khi chạy.
