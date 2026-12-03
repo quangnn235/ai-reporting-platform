@@ -63,7 +63,7 @@ Các kiểm tra trên chạy độc lập với dự án Supabase từ xa. Để
 
 ### Chế độ thống kê
 
-Áp dụng tất cả migration trong `supabase/migrations/`. Để trống `AI_PROVIDER` để sử dụng Pandas mà không cần khóa API. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại tệp nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
+Áp dụng tất cả migration trong `supabase/migrations/`. Giữ `AI_PROVIDER=gemini`, `AI_PROVIDER_PLAN=free` và `AI_ALLOW_PAID=false`. Khi thiếu khóa Free, hệ thống dùng phân tích nội bộ. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại tệp nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
 
 Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai. Ngày hỗ trợ ISO và định dạng `DD/MM/YYYY`. Vai trò cột là suy đoán từ tiêu đề tiếng Việt hoặc tiếng Anh và định dạng. Ngoại lệ dùng ngưỡng 1,5 IQR, còn dòng trùng được so sánh sau khi chuẩn hóa khoảng trắng. Xu hướng cần ít nhất hai kỳ có dữ liệu, lấy độ dốc tuyến tính với ngưỡng 1% trên thang đo của chuỗi. Doanh thu, chi phí và số lượng dùng tổng theo kỳ. Chỉ số số học khác dùng trung bình. Xu hướng không quy kết nguyên nhân. PDF qua trình in chứa các bảng mới và nhận xét AI nếu có. Tệp Excel tiếp tục xuất tổng quan và thống kê cơ bản.
 
@@ -82,7 +82,7 @@ Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai.
 - Hạn mức ứng dụng là mức tự đặt chung cho provider, gồm cả yêu cầu lỗi và yêu cầu đang chạy. Hạn mức thực tế phụ thuộc model, dự án và chính sách Google. Khi nhận 429, ứng dụng giữ báo cáo thống kê và tạm dừng lượt Gemini mới trong một phút. Không có gọi lại tự động.
 - Lượt gọi được đặt chỗ trong giao dịch. Mỗi báo cáo có tối đa một lượt đang xử lý hoặc một kết quả thành công. Khi lỗi, người dùng có thể thử lại trên cùng báo cáo. Lượt bị gián đoạn được giải phóng sau hai phút khi có yêu cầu mới và vẫn được tính vào hạn mức.
 - Nhật ký Supabase ghi tài khoản, giờ, provider/model, trạng thái, token đầu vào/ra từ phản hồi và USD ước tính. Token hoặc chi phí thiếu được lưu là `null`. Người dùng chỉ đọc lượt của mình. Tổng token/tháng dựa trên lượt có metadata. Quota Gemini bên ngoài ứng dụng và hóa đơn thực tế được theo dõi tại Google AI Studio.
-- Gemini Paid có thể phát sinh chi phí. Chỉ khi được phê duyệt, quản trị viên mới cấu hình `AI_PROVIDER_PLAN=paid`, `AI_ALLOW_PAID=true`, khóa riêng `AI_GEMINI_PAID_KEY` và đơn giá USD/triệu token vào/ra. Giá do quản trị viên nhập là ước tính. Ứng dụng không kích hoạt thanh toán hoặc tự chuyển gói. OpenAI chưa có adapter thực thi.
+- Backend chỉ đọc `AI_GEMINI_FREE_KEY` và chặn cấu hình Paid. Đừng dùng khóa của dự án đã bật billing. Giới hạn ứng dụng có thể chỉnh giảm, với trần 10 lượt/tài khoản/tháng, 300 lượt/tháng toàn hệ thống, 20 lượt/ngày UTC và 2 lượt trong 60 giây. Hạn mức Google thay đổi theo model và dự án. Kiểm tra hạn mức thật trong Google AI Studio.
 - Các bài test có thể chạy không cần khóa và mô phỏng thành công, lỗi HTTP, giới hạn, dữ liệu phản hồi sai và timeout. Chạy kiểm tra với Google thật chỉ sau khi xác minh dự án Free.
 
 Để kiểm tra RLS và đặt chỗ đồng thời, chạy `npm run test:db` với URL loopback, publishable key và server key của Supabase cục bộ đã áp dụng migration. Nạp ba biến tương ứng vào môi trường chạy lệnh. Bật xác nhận email tự động trong Supabase kiểm thử. Bài test tạo hai tài khoản riêng rồi xóa chúng sau khi chạy.
@@ -119,3 +119,25 @@ KPI chỉ được tính khi có dữ liệu phù hợp. Tỷ lệ dùng các d�
 Kết quả có phiên bản nằm trong `processing.domainAnalysis` của JSON báo cáo. Từng KPI hiển thị công thức, đơn vị và danh sách KPI chưa đủ dữ liệu. Giới hạn và RLS của báo cáo hiện có tiếp tục được áp dụng. Gemini chỉ có thể nhận ID lĩnh vực thuộc danh sách cố định và mức phân loại số KPI, bên cạnh các tín hiệu thống kê đã làm thô. Tính toán KPI chạy khi Gemini tắt. Kết quả KPI và nhãn nhóm nằm trong báo cáo, dưới quyền của tài khoản sở hữu.
 
 Thêm lĩnh vực bằng cách khai báo trường, tín hiệu đặc trưng và công thức trong `processing/domain_config.py`, sau đó cập nhật danh sách lựa chọn và schema TypeScript. `processing/domain_detection.py` chịu trách nhiệm nhận diện và `processing/domain_analysis.py` thực thi các phép tính dùng chung. Không cần migration mới cho Task 5.
+
+
+## Bản báo cáo tùy chỉnh
+
+Mở kết quả phân tích và chọn **Tạo bản báo cáo**. Bản mới tham chiếu dữ liệu tổng hợp đã lưu. Có thể tạo nhiều bản, đặt tên, đổi mẫu, thêm mục tiêu, đối tượng, ngôn ngữ, độ chi tiết và mục hiển thị. Chọn **Lưu báo cáo** để cập nhật bản xem trước và tệp xuất. Phần **Lịch sử báo cáo** cho phép mở lại hoặc xóa bản đã lưu. Xóa bản tùy chỉnh giữ dữ liệu phân tích nguồn.
+
+Khoảng ngày là nhãn báo cáo. Để thay đổi phạm vi tính, tải lại tệp đã lọc theo ngày. Mẫu chỉ hiển thị KPI có sẵn từ phân tích nguồn cùng lĩnh vực. Mẫu khác lĩnh vực sử dụng số liệu thống kê chung. **Tạo lại** bỏ ghi chú của mục được chọn và giữ phần còn lại. Tạo lại toàn bộ bỏ tất cả ghi chú. Ghi chú là phần riêng, các số liệu nguồn vẫn được hiển thị để đối chiếu.
+
+KPI, biểu đồ, nhận xét và khuyến nghị được dựng từ nguồn dữ liệu đã tổng hợp. Với Gemini Free, mở dữ liệu nguồn để đồng ý tạo nhận xét qua luồng Task 2. Bản tiếng Việt có thể hiển thị phần diễn giải định tính đã lưu, được dán nhãn để đối chiếu với nguồn. Bản tiếng Anh dùng nội dung thống kê nội bộ. Các lựa chọn mẫu, ngày và ghi chú không được gửi cho Gemini.
+
+**In / Lưu PDF** dùng chức năng in của Chromium hoặc trình duyệt tương thích. Mẫu A4 sử dụng font tiếng Việt được đóng gói và biểu đồ Recharts. Excel dùng thư viện mã nguồn mở `write-excel-file`. CSV xuất bảng và ghi chú UTF-8 có BOM và vô hiệu hóa text mở đầu bằng ký tự công thức. Excel/CSV chứa dữ liệu biểu đồ ở dạng bảng.
+
+Áp dụng `202612030004_report_editions.sql` sau các migration trước. Bảng mới có RLS theo chủ sở hữu và khóa ngoại kết hợp để gắn bản báo cáo với nguồn cùng tài khoản. Giới hạn 40 bản báo cáo mỗi tài khoản và 16.000 byte tùy chỉnh mỗi bản. Giới hạn 20 tệp phân tích mới/tháng giữ nguyên. Không tạo bản sao dữ liệu nguồn hoặc lưu tệp xuất trong database.
+
+### Giới hạn chi phí
+
+| Dịch vụ hoặc công cụ | Gói và giới hạn liên quan | Điểm cần theo dõi |
+|---|---|---|
+| Gemini | Chỉ Free Tier. Trần ứng dụng 10 lượt mỗi tài khoản/tháng, 300 lượt toàn hệ thống/tháng, 20 lượt/ngày và 2 lượt/60 giây. | Google có thể áp quota thấp hơn. Giữ billing tắt trong dự án chứa khóa Free. Ứng dụng chuyển sang thống kê khi thiếu khóa, timeout hoặc hết quota. |
+| Supabase | Kiểm thử với thành phần Supabase tự host cục bộ. Khi kết nối Supabase hosted, dùng Free và kiểm tra hạn mức dung lượng, egress, người dùng hoạt động trong Dashboard. | Quota dự án hosted có thể làm gián đoạn đăng nhập, lưu và đọc báo cáo. |
+| Codex Cloud / GitHub | Workspace và repository hiện có. Task 6 không yêu cầu môi trường hay deployment mới. | Preview phụ thuộc vòng đời workspace. Giữ hosting trong quota miễn phí nếu triển khai sau. |
+| Pandas, Recharts, Chromium, write-excel-file, CSV nội bộ | Mã nguồn mở hoặc tính năng trình duyệt, chạy bằng tài nguyên ứng dụng. | Không có dịch vụ chuyển đổi theo lượt. Tệp đầu vào giữ giới hạn 2 MiB, 25.000 dòng và 30 cột. |

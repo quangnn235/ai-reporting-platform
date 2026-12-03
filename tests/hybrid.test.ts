@@ -23,11 +23,11 @@ const env = {
   AI_GEMINI_FREE_KEY: fakeKey, SUPABASE_AI_SERVER_KEY: "local-server-test",
 };
 
-test("statistics is available without keys and paid credentials require explicit approval", () => {
+test("statistics is available without keys and paid settings are blocked", () => {
   assert.equal(aiConfig({}), null);
   assert.equal(aiConfig({ ...env, AI_GEMINI_FREE_KEY: "" }), null);
   assert.equal(aiConfig({ ...env, AI_PROVIDER_PLAN: "paid", AI_GEMINI_PAID_KEY: fakeKey }), null);
-  assert.equal(aiConfig({ ...env, AI_ALLOW_PAID: "true" })?.plan, "free");
+  assert.equal(aiConfig({ ...env, AI_ALLOW_PAID: "true" }), null);
   assert.equal(aiConfig({ ...env, AI_PROVIDER_PLAN: "paid", AI_ALLOW_PAID: "true" }), null);
   assert.equal(aiConfig(env)?.plan, "free");
   assert.equal(aiLimits({ AI_ACCOUNT_MONTHLY_LIMIT: "n/a" }).accountMonthly, 0);

@@ -1,3 +1,4 @@
+import { createEdition } from "@/modules/report-editions/actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileSpreadsheet } from "lucide-react";
@@ -26,6 +27,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
     <Link href="/analysis" className="back-link no-print"><ArrowLeft size={16} /> Không gian phân tích</Link>
     <header className="workspace-head"><div><h1>{report.source_name}</h1><p>Ngày tạo: {formatDate(report.created_at)}</p></div>
       <div className="report-actions no-print">
+        <form action={createEdition.bind(null, report.id)}><button className="button">Tạo bản báo cáo</button></form>
         <a className="button button-secondary" href={"/reports/" + report.id + "/json"}>Tải JSON</a>
         <PrintButton />
         <a className="button" href={"/reports/" + report.id + "/excel"}><FileSpreadsheet size={17} /> Tải Excel</a>

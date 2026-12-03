@@ -1,3 +1,5 @@
+import { EditionList } from "@/modules/report-editions/list";
+import { loadEditions } from "@/modules/report-editions/data";
 import Link from "next/link";
 import { CalendarDays, FileText, Upload } from "lucide-react";
 import { ReportList } from "@/components/report-list";
@@ -8,11 +10,13 @@ import { loadProfile } from "@/modules/users/profile";
 export const metadata = { title: "Tổng quan" };
 
 export default async function Dashboard() {
-  const [data, profile] = await Promise.all([loadReports(), loadProfile()]);
+  const [data, profile, editions] = await Promise.all([loadReports(), loadProfile(), loadEditions(5)]);
   return <>
     <header className="workspace-head"><div><h1>Tổng quan</h1><p>{profile.displayName ? "Xin chào, " + profile.displayName + "." : "Theo dõi báo cáo và hạn mức sử dụng."}</p></div>
       <Link className="button" href="/upload"><Upload size={17} /> Tải dữ liệu</Link>
     </header>
+    <div className="workspace-section-head"><h2>Bản báo cáo gần đây</h2><Link href="/reports">Xem lịch sử</Link></div>
+    <EditionList editions={editions} />
     {data ? <>
       <div className="metrics">
         <div className="card metric"><span className="tile-icon"><CalendarDays size={19} /></span><p>Báo cáo tháng này (UTC)</p><strong>{data.used}</strong></div>

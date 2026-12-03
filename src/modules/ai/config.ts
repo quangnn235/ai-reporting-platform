@@ -1,24 +1,24 @@
 import { z } from "zod";
 
 export function aiLimits(env: Record<string, string | undefined>) {
-  const cap = (value: string | undefined, fallback: number, maximum: number) => {
+  const cap = (value: string | undefined, fallback: number) => {
     if (value === undefined || value === "") return fallback;
-    const parsed = z.coerce.number().int().min(0).max(maximum).safeParse(value);
-    return parsed.success ? parsed.data : 0;
+    const parsed = z.coerce.number().int().min(0).safeParse(value);
+    return parsed.success ? Math.min(parsed.data, fallback) : 0;
   };
 
   return {
-    accountMonthly: cap(env.AI_ACCOUNT_MONTHLY_LIMIT, 10, 100_000),
-    systemMonthly: cap(env.AI_SYSTEM_MONTHLY_LIMIT, 300, 1_000_000),
-    providerDaily: cap(env.AI_PROVIDER_DAILY_LIMIT, 20, 100_000),
-    providerMinute: cap(env.AI_PROVIDER_MINUTE_LIMIT, 2, 100_000),
+    accountMonthly: cap(env.AI_ACCOUNT_MONTHLY_LIMIT, 10),
+    systemMonthly: cap(env.AI_SYSTEM_MONTHLY_LIMIT, 300),
+    providerDaily: cap(env.AI_PROVIDER_DAILY_LIMIT, 20),
+    providerMinute: cap(env.AI_PROVIDER_MINUTE_LIMIT, 2),
   };
 }
 
 const settings = z.object({
   provider: z.literal("gemini"),
   model: z.string().regex(/^gemini-[a-z0-9][a-z0-9.-]{1,79}$/),
-  plan: z.enum(["free", "paid"]),
+  plan: z.literal("free"),
 });
 
 export function aiConfig(env: Record<string, string | undefined>) {
@@ -27,20 +27,12 @@ export function aiConfig(env: Record<string, string | undefined>) {
     model: env.AI_MODEL,
     plan: env.AI_PROVIDER_PLAN || "free",
   });
-  if (!parsed.success || !env.SUPABASE_AI_SERVER_KEY?.trim()) return null;
-  const { plan } = parsed.data;
-  if (plan === "paid" && env.AI_ALLOW_PAID !== "true") return null;
-  const key = (plan === "paid" ? env.AI_GEMINI_PAID_KEY : env.AI_GEMINI_FREE_KEY)?.trim();
+  if (!parsed.success || env.AI_ALLOW_PAID === "true" || !env.SUPABASE_AI_SERVER_KEY?.trim()) return null;
+  const key = env.AI_GEMINI_FREE_KEY?.trim();
   if (!key) return null;
-
-  const rate = z.coerce.number().positive();
-  const input = rate.safeParse(env.AI_INPUT_USD_PER_MILLION);
-  const output = rate.safeParse(env.AI_OUTPUT_USD_PER_MILLION);
-  if (plan === "paid" && (!input.success || !output.success)) return null;
   return {
-    ...parsed.data, key, supabaseKey: env.SUPABASE_AI_SERVER_KEY.trim(), limits: aiLimits(env),
-    inputRate: plan === "paid" && input.success ? input.data : 0,
-    outputRate: plan === "paid" && output.success ? output.data : 0,
+    ...parsed.data, key, supabaseKey: env.SUPABASE_AI_SERVER_KEY.trim(),
+    limits: aiLimits(env), inputRate: 0, outputRate: 0,
   };
 }
 

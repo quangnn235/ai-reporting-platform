@@ -28,7 +28,7 @@ export async function AiPanel({ reportId, enoughData }: { reportId: string; enou
       <span className="mode-label">{narrative ? "Chế độ AI" : "Chế độ thống kê"}</span>
     </div>
     <div className="no-print">
-      <p className="muted">{state.configured ? `Gemini ${state.plan === "paid" ? "Paid" : "Free"} · ${state.model}`
+      <p className="muted">{state.configured ? `Gemini Free · ${state.model}`
         : "Gemini chưa được bật hoặc thiếu cấu hình máy chủ."}</p>
       {state.usage && <p>
         Lượt AI tháng này (UTC) <strong>{number.format(used)} / {number.format(state.limits.accountMonthly)}</strong>

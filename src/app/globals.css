@@ -171,3 +171,29 @@ tbody th { overflow-wrap: anywhere; min-width: 80px; }
 td.domain-formula { min-width: 190px; white-space: normal; }
 .report-section details { margin-top: 12px; }
 .report-section summary { cursor: pointer; color: var(--brand-dark); }
+
+.edition-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 340px); gap: 18px; align-items: start; }
+.edition-document { min-width: 0; }
+.edition-document h1 { overflow-wrap: anywhere; }
+.edition-document td, .edition-document th { white-space: normal; overflow-wrap: anywhere; }
+.edition-document td { min-width: 68px; }
+.edition-document .table-scroll { margin-top: 12px; }
+.edition-fields, .edition-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.edition-chart-grid { margin-top: 14px; }
+.edition-chart { min-width: 0; margin: 0; break-inside: avoid; }
+.edition-chart figcaption { font-weight: 600; margin-bottom: 4px; }
+.edition-note textarea, .edition-layout textarea { width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+.edition-note button { margin-top: 5px; }
+.edition-annotation { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 14px; }
+.edition-options { display: grid; gap: 5px; }
+.edition-options label { display: flex; align-items: center; gap: 7px; }
+@media (max-width: 900px) { .edition-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .edition-chart-grid { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .edition-layout { display: block; }
+  .edition-document .card { box-shadow: none; }
+  .edition-document .table-scroll { overflow: visible; }
+  .edition-document th, .edition-document td { min-width: 0; }
+  .edition-chart { print-color-adjust: exact; }
+}
