@@ -1,6 +1,6 @@
 # AI Reporting Platform
 
-Nền tảng phân tích CSV bằng tiếng Việt. Người dùng đăng nhập, tải dữ liệu, xem thống kê theo cột, lưu báo cáo và xuất Excel hoặc lưu PDF qua hộp thoại in. Ứng dụng dùng Next.js App Router, TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL, Pandas và Recharts.
+Nền tảng phân tích CSV, XLSX và JSON bằng tiếng Việt. Người dùng đăng nhập, tải dữ liệu, xem thống kê theo cột, lưu báo cáo và xuất Excel hoặc lưu PDF qua hộp thoại in. Ứng dụng dùng Next.js App Router, TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL, Pandas và Recharts.
 
 ## Cài đặt và chạy
 
@@ -27,7 +27,7 @@ Mở `http://localhost:3000`. Đăng ký, đăng nhập rồi tải tệp `publi
 ## Luồng nền tảng
 
 - Trang chủ, đăng nhập và đăng ký có giao diện công khai. Tổng quan, tải dữ liệu, phân tích, lịch sử báo cáo và cài đặt yêu cầu phiên Supabase.
-- CSV phải là UTF-8, phân cách bằng dấu phẩy, có tiêu đề duy nhất và ít nhất một dòng dữ liệu. Giới hạn là 2 MB, 25.000 dòng, 30 cột. Giá trị trống và chỉ chứa khoảng trắng được tính là thiếu.
+- CSV phải là UTF-8, phân cách bằng dấu phẩy, có tiêu đề duy nhất và ít nhất một dòng dữ liệu. Giới hạn là 2 MiB, 25.000 dòng, 30 cột. Giá trị trống và chỉ chứa khoảng trắng được tính là thiếu.
 - Pandas xử lý tệp trong bộ nhớ. PostgreSQL lưu tên tệp, thời điểm tạo và thống kê theo cột. RLS giới hạn hồ sơ và báo cáo theo tài khoản.
 - Hạn mức 20 báo cáo mỗi tháng theo UTC. PostgreSQL kiểm tra hạn mức trong cùng giao dịch lưu báo cáo để xử lý các yêu cầu đồng thời.
 - Lịch sử hiển thị 100 báo cáo gần nhất. Excel chứa trang tổng quan và thống kê từng cột. Chọn **In / Lưu PDF** để lưu thống kê dưới dạng PDF từ hộp thoại in.
@@ -40,7 +40,7 @@ Mở `http://localhost:3000`. Đăng ký, đăng nhập rồi tải tệp `publi
 | `src/app/` | App Router, trang tiếng Việt, xác nhận email và tuyến tải Excel |
 | `src/components/` | Điều hướng, biểu mẫu và các thành phần dùng chung |
 | `src/modules/auth/`, `users/` | Supabase Auth và quản lý hồ sơ |
-| `src/modules/processing/`, `processing/` | Kiểm tra tệp, bộ xử lý CSV và Pandas |
+| `src/modules/processing/`, `processing/` | Kiểm tra tệp, bộ xử lý bảng và Pandas |
 | `src/modules/analysis/`, `visualization/` | Thống kê mở rộng và biểu đồ Recharts |
 | `src/modules/ai/` | Hợp đồng provider, Gemini REST, giới hạn, lọc dữ liệu và giao diện nhận xét |
 | `src/modules/reports/`, `exports/`, `usage/` | Lưu báo cáo, Excel/PDF và hạn mức |
@@ -63,7 +63,7 @@ Các kiểm tra trên chạy độc lập với dự án Supabase từ xa. Để
 
 ### Chế độ thống kê
 
-Áp dụng tất cả migration trong `supabase/migrations/`. Để trống `AI_PROVIDER` để sử dụng Pandas mà không cần khóa API. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại CSV nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
+Áp dụng tất cả migration trong `supabase/migrations/`. Để trống `AI_PROVIDER` để sử dụng Pandas mà không cần khóa API. Các báo cáo cũ vẫn mở được với thống kê cơ bản. Cần tải lại tệp nếu muốn tạo thống kê mở rộng cho báo cáo cũ.
 
 Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai. Ngày hỗ trợ ISO và định dạng `DD/MM/YYYY`. Vai trò cột là suy đoán từ tiêu đề tiếng Việt hoặc tiếng Anh và định dạng. Ngoại lệ dùng ngưỡng 1,5 IQR, còn dòng trùng được so sánh sau khi chuẩn hóa khoảng trắng. Xu hướng cần ít nhất hai kỳ có dữ liệu, lấy độ dốc tuyến tính với ngưỡng 1% trên thang đo của chuỗi. Doanh thu, chi phí và số lượng dùng tổng theo kỳ. Chỉ số số học khác dùng trung bình. Xu hướng không quy kết nguyên nhân. PDF qua trình in chứa các bảng mới và nhận xét AI nếu có. Tệp Excel tiếp tục xuất tổng quan và thống kê cơ bản.
 
@@ -95,3 +95,14 @@ Pandas nhận diện cột số, ngày, văn bản, phân loại và đúng/sai.
 - **Cloud → biến môi trường backend**. Dùng URL Supabase qua HTTPS và publishable key từ **Project Settings → API Keys**. Đặt hai biến `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Khóa anon JWT cũ cũng được hỗ trợ. Tên biến có tiền tố `NEXT_PUBLIC_` dành cho khóa công khai. Không đặt khóa secret/service role vào hai biến này. `SUPABASE_AI_SERVER_KEY` chỉ cần cho AI Task 2 và thuộc cấu hình bí mật phía server.
 - Phiên dùng cookie HttpOnly, SameSite=Lax và Secure khi chạy production. Máy chủ xác thực người dùng và PostgreSQL áp dụng RLS. Tài khoản chỉ đọc hồ sơ của mình và chỉ cập nhật `display_name`. Trigger cấp hồ sơ. Báo cáo và lượt dùng AI tiếp tục dùng chính sách đọc theo chủ sở hữu. Quy trình đăng ký trùng email dùng thông báo chung để tránh tiết lộ tài khoản đã tồn tại.
 - `npm run test:db` bao gồm kiểm tra Auth và chính sách hồ sơ/báo cáo với hai tài khoản, cùng kiểm tra AI từ Task 2. Sử dụng Supabase loopback kiểm thử với xác nhận email tự động và ba biến khóa/URL như phần kiểm thử hybrid. Bài test chỉ dùng khóa server để dọn tài khoản do bài test tạo.
+
+
+## Xử lý dữ liệu dùng chung
+
+- **CSV** dùng UTF-8 (có thể có BOM), phân cách bằng dấu phẩy và có hàng tiêu đề. **XLSX** dùng hàng tiêu đề và dữ liệu của trang tính đầu tiên. Chuyển công thức và ô lỗi thành giá trị trước khi tải. **JSON** dùng UTF-8, là mảng đối tượng phẳng chứa giá trị vô hướng hoặc `null`. Thiếu khóa được tính là thiếu dữ liệu.
+- Mỗi tệp tối đa 2 MiB, 25.000 dòng và 30 cột. XLSX có tối đa 128 mục ZIP và 16 MiB sau giải nén. Mỗi tiến trình web xử lý tối đa ba tệp đồng thời, với thời gian tối đa 15 giây mỗi worker. Nếu cấu trúc sai, kết quả vượt giới hạn lưu trữ hoặc không còn dữ liệu sau làm sạch, ứng dụng báo lỗi và chưa tạo báo cáo.
+- Chế độ mặc định giữ tất cả dòng. Hai tùy chọn làm sạch bỏ dòng trùng hoặc bỏ cả dòng thiếu và trùng trước khi tính chỉ số. Đầu vào được cắt khoảng trắng, chuẩn hóa ô trống và đồng nhất các định dạng ngày nhận diện được. Cảnh báo kiểu số/ngày và ngoại lệ IQR hỗ trợ người xem kiểm tra nguồn.
+- Phân nhóm là tùy chọn. Nhập đúng tiêu đề của một cột được phép lưu dưới dạng tổng hợp. Kết quả gồm số dòng và tỷ lệ trên toàn bộ dữ liệu sau làm sạch. Tối đa 10 nhóm theo tần suất, nhóm còn lại gộp thành **Khác** và nhãn thiếu được đếm riêng. Tổng, trung bình, min và max được tính cho cột số phù hợp đầu tiên ngoài cột phân nhóm. Kết quả chung cho mọi cột số còn có tổng, trung bình, min, max và xu hướng theo thời gian khi đủ dữ liệu.
+- Báo cáo lưu JSON tổng hợp gồm `rows`, `columns`, `analysis` và `processing.version=1` với metadata, chất lượng, số dòng bị loại, tổng hợp, nhóm và cảnh báo. Mở trang chi tiết và chọn **Tải JSON** để lấy dữ liệu có cấu trúc. Báo cáo cũ vẫn đọc được. Tệp và bản ghi gốc chỉ được xử lý trong bộ nhớ. Nhãn nhóm là một phần của báo cáo có RLS. Gemini tiếp tục nhận phép chiếu đã làm thô, không nhận nhãn nhóm hoặc số tổng hợp mới.
+- `processing/domains.py` khai báo hợp đồng `DomainProcessor` và registry. Các mục SEO, Marketing, Sales, Business, Finance, HR và Technology dùng chung pipeline. Để bổ sung logic riêng, đăng ký processor cho lĩnh vực tương ứng. Processor nhận bản sao bảng đã chuẩn hóa và trả về các số liệu tổng hợp vô hướng để đưa vào `domainMetrics`.
+- Core chạy bằng thư viện mã nguồn mở tại chỗ. Task 4 không cần migration, tài khoản dịch vụ mới hoặc lượt Gemini. Chạy các kiểm thử Python/TypeScript bằng `npm test` và kiểm tra RLS với Supabase cục bộ bằng `npm run test:db`.

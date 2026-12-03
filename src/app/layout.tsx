@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AI Reporting Platform", template: "%s | AI Reporting" },
-  description: "Phân tích dữ liệu CSV, theo dõi chất lượng và xuất báo cáo.",
+  description: "Phân tích dữ liệu bảng, theo dõi chất lượng và xuất báo cáo.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

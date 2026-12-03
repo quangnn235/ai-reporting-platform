@@ -29,29 +29,34 @@ def role_for(name):
     return "unknown"
 
 
-def parse_dates(present):
+def parse_dates(present, strict=True):
     if present.empty:
         return None
-    iso = present.str.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[T ].+)?")
-    local = present.str.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}")
-    months = present.str.fullmatch(r"\d{4}-\d{2}")
-    if iso.all():
-        dates = pd.to_datetime(present, format="ISO8601", errors="coerce", utc=True)
-    elif local.all():
-        dates = pd.to_datetime(present, format="%d/%m/%Y", errors="coerce", utc=True)
-    elif months.all():
-        dates = pd.to_datetime(present, format="%Y-%m", errors="coerce", utc=True)
-    else:
-        return None
-    return dates if dates.notna().all() else None
+    formats = (
+        (r"\d{4}-\d{2}-\d{2}(?:[T ].+)?", "ISO8601"),
+        (r"\d{1,2}/\d{1,2}/\d{4}", "%d/%m/%Y"),
+        (r"\d{4}-\d{2}", "%Y-%m"),
+    )
+    parsed = pd.Series(pd.NaT, index=present.index, dtype="datetime64[ns, UTC]")
+    for pattern, date_format in formats:
+        matching = present[present.str.fullmatch(pattern)]
+        if not matching.empty:
+            parsed.loc[matching.index] = pd.to_datetime(matching, format=date_format, errors="coerce", utc=True)
+    return None if strict and not parsed.notna().all() else parsed
 
 
 def finite(value):
     return float(value) if math.isfinite(value) else None
 
 
+def numeric_scale(values):
+    # Scaling by a power of two avoids adding rounding error to ordinary values.
+    _, exponent = math.frexp(float(values.abs().max()))
+    return math.ldexp(1.0, max(0, exponent - 1))
+
+
 def numeric_details(values, role):
-    scale = max(1.0, float(values.abs().max()))
+    scale = numeric_scale(values)
     scaled = values / scale
     q1, median, q3 = scaled.quantile([0.25, 0.5, 0.75])
     iqr = q3 - q1
@@ -69,7 +74,7 @@ def compare_periods(dates, values, role):
     dates = combined["date"].dt.tz_convert(None)
     granularity = "month" if dates.dt.to_period("M").nunique() >= 2 else "day"
     frequency = "M" if granularity == "month" else "D"
-    scale = max(1.0, float(combined["value"].abs().max()))
+    scale = numeric_scale(combined["value"])
     grouped = (combined["value"] / scale).groupby(dates.dt.to_period(frequency))
     additive = role in {"revenue", "cost", "quantity"}
     periods = grouped.sum() if additive else grouped.mean()

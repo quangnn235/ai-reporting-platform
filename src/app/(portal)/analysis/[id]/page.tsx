@@ -6,6 +6,7 @@ import { summarize } from "@/modules/analysis/insights";
 import { CompletenessChart } from "@/modules/visualization/completeness-chart";
 import { AiPanel } from "@/modules/ai/panel";
 import { ExtendedStatistics } from "@/modules/analysis/statistics";
+import { ProcessingSummary } from "@/modules/processing/summary";
 import { PrintButton } from "@/modules/exports/print-button";
 
 export const metadata = { title: "Chi tiết phân tích" };
@@ -24,6 +25,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
     <Link href="/analysis" className="back-link no-print"><ArrowLeft size={16} /> Không gian phân tích</Link>
     <header className="workspace-head"><div><h1>{report.source_name}</h1><p>Ngày tạo: {formatDate(report.created_at)}</p></div>
       <div className="report-actions no-print">
+        <a className="button button-secondary" href={"/reports/" + report.id + "/json"}>Tải JSON</a>
         <PrintButton />
         <a className="button" href={"/reports/" + report.id + "/excel"}><FileSpreadsheet size={17} /> Tải Excel</a>
       </div>
@@ -38,7 +40,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
       <p>Có {number.format(summary.missing)} ô thiếu dữ liệu và {summary.numeric.length} cột có thống kê số.
         {summary.missing > 0 && <> Cột thiếu nhiều nhất là <strong>{summary.mostMissing.name}</strong> ({number.format(summary.mostMissing.missing)} ô).</>}
       </p>
-      <p className="muted">Các số liệu trên được tính trực tiếp từ tệp CSV.</p>
+      <p className="muted">Các số liệu trên được tính từ dữ liệu sau xử lý.</p>
       <div className="no-print"><CompletenessChart profile={profile} /></div>
     </section>
     <section className="card panel report-section">
@@ -54,6 +56,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
         </tr>)}</tbody>
       </table></div>
     </section>
+    <ProcessingSummary profile={profile} />
     <ExtendedStatistics profile={profile} />
     <AiPanel reportId={report.id} enoughData={profile.rows >= 20} />
   </>;

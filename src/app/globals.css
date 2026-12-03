@@ -10,7 +10,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html:has(.hero) { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.65 "Be Vietnam Pro", sans-serif; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -78,8 +78,8 @@ svg { flex-shrink: 0; }
 .auth-content h1, .workspace-head h1 { font-size: clamp(27px, 4vw, 41px); margin-bottom: 8px; overflow-wrap: anywhere; }
 .auth-switch { margin-top: 22px; }
 .auth-switch a, .text-link, .workspace-section-head a, .back-link { color: var(--brand-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.form { display: grid; gap: 15px; margin-top: 24px; }
-.form label { display: grid; gap: 5px; font-weight: 600; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; margin-top: 24px; }
+.form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-weight: 600; }
 .form input { padding: 10px 12px; border: 1px solid #b9cec3; border-radius: 8px; background: white; color: var(--ink); min-width: 0; font: inherit; }
 .notice { padding: 12px 14px; margin-top: 12px; border-radius: 8px; color: #195239; background: #e9f5ed; }
 .error { color: #8b2929; background: #fff0ee; }
@@ -129,7 +129,7 @@ tbody th { overflow-wrap: anywhere; min-width: 80px; }
 
 @media (max-width: 800px) {
   .hero { padding-block: 54px; grid-template-columns: 1fr; gap: 28px; }
-  .portal { grid-template-columns: 1fr; }
+  .portal { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: 12px 14px; gap: 10px; }
   .portal-nav { flex-direction: row; overflow-x: auto; }
   .sidebar-user { display: none; }
@@ -164,3 +164,6 @@ tbody th { overflow-wrap: anywhere; min-width: 80px; }
 .ai-consent input { margin-top: .38em; accent-color: var(--brand); }
 .narrative-heading { margin: 12px 0 4px; font-size: 15px; }
 .metric-detail { display: block; color: var(--muted); font-weight: 400; }
+
+.form select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+.form select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

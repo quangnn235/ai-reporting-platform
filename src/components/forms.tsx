@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { ArrowRight, FileUp } from "lucide-react";
 import { authenticate } from "@/modules/auth/actions";
+import { cleaningNames, domainNames } from "@/modules/processing/labels";
 import { MAX_UPLOAD_BYTES } from "@/modules/processing/schema";
 import { uploadReport } from "@/modules/reports/actions";
 import { saveProfile } from "@/modules/users/actions";
@@ -24,13 +25,24 @@ export function UploadForm() {
   return <form action={submit} className="form">
     <label className="file-field">
       <span className="tile-icon"><FileUp size={24} /></span>
-      <span>Chọn tệp CSV</span>
+      <span>Chọn tệp dữ liệu</span>
       <small>UTF-8, tối đa 2 MB</small>
-      <input type="file" name="file" accept=".csv,text/csv" required onChange={({ currentTarget }) => {
+      <input type="file" name="file" accept=".csv,.xlsx,.json" required onChange={({ currentTarget }) => {
         const file = currentTarget.files?.[0];
         currentTarget.setCustomValidity(file && file.size > MAX_UPLOAD_BYTES ? "Tệp tối đa 2 MB." : "");
       }} />
     </label>
+    <div><label htmlFor="upload-cleaning">Làm sạch</label>
+      <select id="upload-cleaning" name="cleaning" defaultValue="keep">{Object.entries(cleaningNames).map(([value, label]) =>
+        <option key={value} value={value}>{label}</option>)}</select>
+    </div>
+    <div><label htmlFor="upload-domain">Lĩnh vực</label>
+      <select id="upload-domain" name="domain" defaultValue="general">{Object.entries(domainNames).map(([value, label]) =>
+        <option key={value} value={value}>{label}</option>)}</select>
+    </div>
+    <p className="muted">Các lĩnh vực hiện dùng chung phương pháp xử lý.</p>
+    <label>Cột phân nhóm (tùy chọn)<input name="groupBy" maxLength={100} placeholder="Ví dụ: Khu vực" /></label>
+    <p className="muted">Nhập đúng tên cột. Nhãn nhóm sẽ được lưu trong báo cáo. Chỉ chọn cột bạn có thể lưu dưới dạng tổng hợp.</p>
     {message && <p role="alert" className="notice error">{message}</p>}
     <button className="button" disabled={pending}>{pending ? "Đang phân tích…" : "Phân tích và lưu báo cáo"}<ArrowRight size={17} /></button>
   </form>;

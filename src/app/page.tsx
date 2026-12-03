@@ -3,7 +3,7 @@ import { ArrowRight, ChartNoAxesColumnIncreasing, FileSpreadsheet, FileText, Upl
 import { Brand } from "@/components/brand";
 
 const features = [
-  { icon: Upload, title: "Tải lên CSV", detail: "Kiểm tra định dạng, tiêu đề và số dòng trước khi bắt đầu phân tích." },
+  { icon: Upload, title: "Tải tệp dữ liệu", detail: "Kiểm tra định dạng, tiêu đề và số dòng trước khi bắt đầu phân tích." },
   { icon: ChartNoAxesColumnIncreasing, title: "Hiểu dữ liệu", detail: "Xem tỷ lệ đầy đủ, giá trị thiếu và thống kê cho từng cột." },
   { icon: FileSpreadsheet, title: "Xuất báo cáo", detail: "Mở lại báo cáo đã lưu, tải bảng Excel hoặc lưu PDF từ trình duyệt." },
 ];
@@ -22,12 +22,12 @@ export default function Home() {
           <div className="hero-copy">
             <span className="eyebrow"><span className="status-dot" /> NỀN TẢNG PHÂN TÍCH DỮ LIỆU</span>
             <h1>Hiểu dữ liệu.<br /><span>Báo cáo rõ ràng.</span></h1>
-            <p>Từ tệp CSV đến báo cáo có thể chia sẻ. Theo dõi chất lượng dữ liệu, so sánh các cột và xuất kết quả ngay trong một không gian làm việc.</p>
+            <p>Từ dữ liệu đến báo cáo có thể chia sẻ. Theo dõi chất lượng dữ liệu, so sánh các cột và xuất kết quả ngay trong một không gian làm việc.</p>
             <div className="hero-actions">
               <Link href="/register" className="button">Bắt đầu phân tích <ArrowRight size={18} /></Link>
               <a href="#tinh-nang" className="button button-secondary">Khám phá tính năng</a>
             </div>
-            <div className="hero-meta"><Check size={15} /> Hỗ trợ CSV UTF-8 <Check size={15} /> Xuất Excel và PDF</div>
+            <div className="hero-meta"><Check size={15} /> Hỗ trợ CSV, XLSX và JSON <Check size={15} /> Xuất Excel và PDF</div>
           </div>
           <figure className="product-preview">
             <div className="preview-top"><PanelTop size={15} /> Không gian phân tích <span>Dữ liệu minh họa</span></div>
@@ -44,7 +44,7 @@ export default function Home() {
           </figure>
         </section>
         <section id="tinh-nang" className="features">
-          <div className="section-head"><div className="eyebrow">QUY TRÌNH LÀM VIỆC</div><h2>Từ tệp CSV đến báo cáo</h2></div>
+          <div className="section-head"><div className="eyebrow">QUY TRÌNH LÀM VIỆC</div><h2>Từ dữ liệu đến báo cáo</h2></div>
           <div className="feature-grid">{features.map(({ icon: Icon, title, detail }) => <article className="card feature" key={title}><span className="tile-icon"><Icon size={23} /></span><h3>{title}</h3><p>{detail}</p></article>)}</div>
         </section>
       </main>

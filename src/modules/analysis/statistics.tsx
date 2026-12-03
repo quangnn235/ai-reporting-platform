@@ -14,7 +14,7 @@ const format = (value: number | null) => value === null ? "—" : number.format(
 
 export function ExtendedStatistics({ profile }: { profile: DataProfile }) {
   const analysis = profile.analysis;
-  if (!analysis) return <p className="notice">Báo cáo cũ có số liệu cơ bản. Tải lại tệp CSV để tạo thống kê mở rộng.</p>;
+  if (!analysis) return <p className="notice">Báo cáo cũ có số liệu cơ bản. Tải lại tệp để tạo thống kê mở rộng.</p>;
   const trends = analysis.details.flatMap((item, index) => item.trend
     ? [{ name: profile.columns[index].name, ...item.trend }] : []);
 

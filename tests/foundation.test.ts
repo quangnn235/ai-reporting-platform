@@ -7,10 +7,10 @@ import { profileCsv } from "@/modules/processing/python";
 import { MAX_UPLOAD_BYTES, profileSchema, validateUpload } from "@/modules/processing/schema";
 import { utcMonthStart } from "@/modules/usage/limits";
 
-test("only accepts nonempty CSV uploads up to the documented limit", () => {
+test("accepts CSV uploads and rejects unsupported, empty, or oversized files", () => {
   assert.ok(validateUpload(new File(["one\n1"], "test.CSV")));
   assert.ok(!validateUpload(new File([], "empty.csv")));
-  assert.ok(!validateUpload(new File(["one\n1"], "test.xlsx")));
+  assert.ok(!validateUpload(new File(["one\n1"], "test.xls")));
   assert.ok(!validateUpload(new File([new Uint8Array(MAX_UPLOAD_BYTES + 1)], "large.csv")));
 });
 
